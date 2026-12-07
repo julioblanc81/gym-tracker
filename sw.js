@@ -1,4 +1,4 @@
-const CACHE = 'gym-tracker-shell-v1.0.1';
+const CACHE = 'gym-tracker-shell-v1.1.0';
 const ASSETS = [
   './', './index.html', './css/styles.css', './js/app.js', './js/defaults.js',
   './js/model.js', './js/storage.js', './js/backup.js', './manifest.webmanifest',

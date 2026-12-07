@@ -48,12 +48,13 @@ test('cached shell serves navigation and modules offline under a repository subp
 });
 test('version update removes only old Gym Tracker shell caches', async () => {
   const storage = new Map([['other-app-data', new Map([['important', true]])]]);
+  const current = source.match(/gym-tracker-shell-v[0-9.]+/)[0];
   const old = worker(source, storage); await old.lifecycle('install');
-  const newer = worker(source.replace('shell-v1.0.1', 'shell-v1.0.2'), storage);
+  const newer = worker(source.replace(current, 'gym-tracker-shell-v-next'), storage);
   await newer.lifecycle('install'); await newer.lifecycle('activate');
   assert.ok(storage.has('other-app-data'));
-  assert.ok(!storage.has('gym-tracker-shell-v1.0.1'));
-  assert.ok(storage.has('gym-tracker-shell-v1.0.2'));
+  assert.ok(!storage.has(current));
+  assert.ok(storage.has('gym-tracker-shell-v-next'));
   assert.equal((await newer.request('')).ok, true);
   assert.equal(newer.counters.skipped, 0);
   newer.listeners.message({ data: { type: 'SKIP_WAITING' } });

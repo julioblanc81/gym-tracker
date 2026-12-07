@@ -1,0 +1,27 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/*.test.js
+      - name: Versiones coherentes
+        run: |
+          APP=$(grep -oP "APP_VERSION = '\K[^']+" js/defaults.js)
+          PKG=$(node -p "require('./package.json').version")
+          SW=$(grep -oP "gym-tracker-shell-v\K[0-9.]+" sw.js)
+          echo "app=$APP package=$PKG sw=$SW"
+          test "$APP" = "$PKG" && test "$APP" = "$SW"
+      - run: node scripts/build.mjs

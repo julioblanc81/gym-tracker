@@ -135,4 +135,12 @@ export function migrateState(raw) {
   // v1 is the first schema. Future migrations go here; never reset unknown versions.
   return validateState(clone(raw));
 }
+export const BACKUP_REMINDER_DAYS = 14;
+// Reminder is a pure function so it can be tested; it only reads state.
+export function backupStatus(state, now = new Date()) {
+  const last = state.settings.lastBackupAt ? Date.parse(state.settings.lastBackupAt) : null;
+  const pending = state.sessions.filter(s => last === null || Date.parse(s.finishedAt) > last).length;
+  const days = last === null ? null : Math.floor((now.getTime() - last) / 86400000);
+  return { days, pending, due: pending > 0 && (last === null || days >= BACKUP_REMINDER_DAYS) };
+}
 export function initialState() { return createDefaults(); }

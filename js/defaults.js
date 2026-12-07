@@ -1,5 +1,5 @@
 export const SCHEMA_VERSION = 1;
-export const APP_VERSION = '1.0.1';
+export const APP_VERSION = '1.1.0';
 
 const descriptions = [
   ['chest-press', 'Press de pecho en máquina', 'Pectorales, tríceps y hombros', 'Máquina de press de pecho', 'Sentate con la espalda apoyada y las empuñaduras a la altura del pecho.', 'Empujá hacia adelante y regresá lentamente.', 'Mantené los pies apoyados y usá una carga cómoda.', 'Evitar despegar la espalda o bloquear bruscamente los codos.'],
