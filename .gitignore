@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.env*
+backups/
+*backup*.json
+test-results/
+.DS_Store
