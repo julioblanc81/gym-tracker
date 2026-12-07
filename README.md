@@ -17,19 +17,21 @@ Aplicación personal de entrenamiento, en español, pensada para usar desde un i
 
 ## Instalar en iPhone
 
-1. Abrir la dirección de la aplicación en **Safari** con conexión a Internet.
+1. Abrir la dirección de la aplicación en **Safari o Chrome** con conexión a Internet.
 2. Tocar **Compartir → Agregar a pantalla de inicio**. Si aparece «Abrir como app web», dejarlo activado.
 3. Abrir Gym Tracker desde el nuevo icono, todavía con Internet.
-4. En el botón superior **Respaldos y ayuda**, verificar «Disponible sin conexión en este dispositivo».
+4. En el botón superior **Respaldos y ayuda**, verificar «Disponible sin conexión en este dispositivo» y «Almacenamiento protegido».
 5. Para probar: iniciar una sesión, registrar una serie, cerrar la app, activar modo avión y volver a abrirla. Debe ofrecer **Continuar sesión** con los valores registrados.
 
-Safari y la app agregada a inicio pueden usar almacenes separados. Conviene instalar antes de empezar a registrar entrenamientos. Si hay datos en Safari, exportarlos desde Safari e importarlos desde la app instalada. La compatibilidad del diseño móvil se prueba en Chrome; la instalación y el ciclo de bloqueo/reapertura deben comprobarse en el iPhone real.
+Safari, Chrome y la app agregada a inicio usan almacenes separados. Conviene instalar antes de empezar a registrar entrenamientos. Si hay datos en Safari, exportarlos desde Safari e importarlos desde la app instalada. La compatibilidad del diseño móvil se prueba en Chrome; la instalación y el ciclo de bloqueo/reapertura deben comprobarse en el iPhone real.
 
 ## Datos y respaldos
 
 Los datos se guardan en `localStorage`, bajo `gym-tracker:data`, con `schemaVersion: 1`. Los registros no se envían a GitHub ni a OpenAI. El proveedor de hosting sí recibe las solicitudes normales de los archivos de la web y puede registrar datos técnicos de acceso.
 
 El navegador puede borrar su almacenamiento por limpieza del usuario, falta de espacio o políticas del sistema. **El almacenamiento local no es un respaldo permanente.** Exportar periódicamente desde **Respaldos y ayuda → Exportar respaldo JSON** y guardar el archivo en Archivos, iCloud Drive o Google Drive. Verificar que el archivo se haya guardado: solicitar la descarga no confirma que haya terminado.
+
+Al abrir, la app pide al navegador almacenamiento persistente (`navigator.storage.persist()`), que WebKit suele conceder a las apps instaladas en la pantalla de inicio. Si hay sesiones sin exportar y pasaron 14 días desde el último respaldo, la pantalla principal muestra un recordatorio con un botón para exportar.
 
 El respaldo contiene rutinas, ejercicios, historial, preferencias, últimos valores y sesión pendiente. La importación reemplaza el estado completo después de mostrar el número de rutinas y sesiones y pedir confirmación. Admite hasta 10 MB. No subas respaldos personales al repositorio público.
 
@@ -54,6 +56,8 @@ scripts/                   Servidor local, empaquetado e iconos
 tests/                     Pruebas de datos y funcionamiento de la PWA
 docs/hosting.md            Comparación y decisión de alojamiento
 docs/verification.md       Evidencia y límites de las pruebas
+docs/propuesta-mejoras.md  Revisión de la v1 y próximos pasos
+.github/workflows/test.yml Pruebas automáticas en cada push y PR
 ```
 
 Las entidades del modelo son `settings`, `exercises`, `routines`, `sessions`, `activeSession` y `lastValues`. Las rutinas referencian ejercicios por ID; las sesiones copian la ficha y los objetivos completos al iniciarse. Las sesiones finalizadas no se reconstruyen desde rutinas actuales. Se eligió localStorage por su simplicidad para este volumen; una migración futura a IndexedDB o a sincronización remota deberá transformar el esquema en `migrateState`, mantener IDs y respetar los snapshots. No hay servidor ni autenticación propios en v1.
@@ -76,7 +80,7 @@ El Service Worker conserva una versión consistente del sitio. Mientras se desar
 
 ## Publicación en GitHub Pages
 
-Se utiliza **Deploy from a branch → main → /(root)**. `.nojekyll` evita un procesamiento innecesario. No hace falta un workflow, un token publicado ni un proceso de build remoto. GitHub publica los archivos estáticos después de cada push a main.
+Se utiliza **Deploy from a branch → main → /(root)**. `.nojekyll` evita un procesamiento innecesario. No hace falta un workflow, un token publicado ni un proceso de build remoto. GitHub publica los archivos estáticos después de cada push a main. El workflow **Pruebas** corre las pruebas, verifica que las tres versiones coincidan y prueba el empaquetado en cada push y PR.
 
 Para configurar por CLI, con una cuenta que tenga administración del repositorio:
 

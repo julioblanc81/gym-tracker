@@ -155,3 +155,19 @@ test('numeric inputs accept decimal comma and reject negative/non-finite values'
   assert.equal(numeric('2,5'), 2.5); assert.equal(numeric(''), null); assert.equal(numeric('0'), 0);
   for (const value of ['-2', 'NaN', 'Infinity', '10001', '2,5,6']) assert.throws(() => numeric(value));
 });
+test('backup reminder appears only when finished sessions are unexported for 14 days', async () => {
+  const { backupStatus } = await import('../js/model.js');
+  const state = initialState();
+  assert.equal(backupStatus(state).due, false, 'no sessions, no reminder');
+  startSession(state, 'day-1', new Date('2026-12-01T10:00:00Z'));
+  completeRound(state.activeSession, 0);
+  finishSession(state, new Date('2026-12-01T11:00:00Z'));
+  assert.deepEqual(backupStatus(state, new Date('2026-12-01T12:00:00Z')), { days: null, pending: 1, due: true });
+  state.settings.lastBackupAt = '2026-12-02T09:00:00.000Z';
+  assert.equal(backupStatus(state, new Date('2026-12-20T09:00:00Z')).due, false, 'nothing new since backup');
+  startSession(state, 'day-2', new Date('2026-12-05T10:00:00Z'));
+  completeRound(state.activeSession, 0);
+  finishSession(state, new Date('2026-12-05T11:00:00Z'));
+  assert.equal(backupStatus(state, new Date('2026-12-10T09:00:00Z')).due, false, 'recent backup');
+  assert.deepEqual(backupStatus(state, new Date('2026-12-16T09:00:00Z')), { days: 14, pending: 1, due: true });
+});

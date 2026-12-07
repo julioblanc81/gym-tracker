@@ -1,5 +1,5 @@
 import { APP_VERSION } from './defaults.js';
-import { clone, uid, localDate, numeric, startSession, finishSession, progress, setCompleted, completeRound, saveRoutine } from './model.js';
+import { clone, uid, localDate, numeric, startSession, finishSession, progress, setCompleted, completeRound, saveRoutine, backupStatus } from './model.js';
 import { Store, STORAGE_KEY } from './storage.js';
 import { exportBackup, parseBackup, MAX_BACKUP_BYTES } from './backup.js';
 
@@ -102,6 +102,7 @@ function renderHome() {
   const latest = [...state.sessions].sort((a, b) => b.date.localeCompare(a.date))[0];
   app.innerHTML = `${heading('UN MOMENTO PARA VOS', 'Tu rutina,<br><em>a tu ritmo.</em>', 'Un entrenamiento a la vez. Todo tu progreso, en un lugar.')}
     ${state.activeSession ? `<section class="resume-card"><div><span class="eyebrow">SESIÓN PENDIENTE</span><h2>${esc(state.activeSession.name)}</h2><p>${dateLabel(state.activeSession.date)} · ${progress(state.activeSession).percent}% registrado</p></div><button class="primary" data-action="resume">Continuar sesión</button><button class="text-button" data-action="cancel">Descartar sesión pendiente</button></section>` : ''}
+    ${backupReminder()}
     <div class="section-label"><h2>¿Qué entrenamos hoy?</h2><span>${String(state.routines.length).padStart(2, '0')} rutinas</span></div>
     <div class="routine-picker" role="group" aria-label="Elegir rutina">${state.routines.map(routine => `<button class="routine-option ${routine.id === r.id ? 'selected' : ''}" data-action="select" data-id="${esc(routine.id)}" aria-pressed="${routine.id === r.id}">${icon('train')}<strong>${esc(routine.name)}</strong><span>${routine.entries.length} ejercicios · ${routine.rounds} vueltas</span>${routine.id === r.id ? icon('check', 'selection-mark') : ''}</button>`).join('')}</div>
     <section class="plan-card"><div class="plan-heading"><div><span class="eyebrow">TU PLAN DE HOY</span><h2>${esc(r.name)}</h2><p>${esc(r.subtitle)}</p></div><span class="plan-symbol">${icon('train')}</span></div>
@@ -111,7 +112,14 @@ function renderHome() {
       <p class="microcopy">Cargas cómodas. Movimientos controlados. Tu propio ritmo.</p>
     </section>
     <div class="overview-grid"><section class="mini-card">${icon('history')}<span>Sesiones guardadas</span><strong>${state.sessions.length}</strong></section><section class="mini-card">${icon('clock')}<span>Último entrenamiento</span><strong class="small-value">${latest ? dateLabel(latest.date) : 'Tu historia empieza hoy'}</strong></section></div>
-    <div class="local-note">${icon('shield')}<p>Tus registros quedan en este dispositivo.<br><button data-action="settings" class="inline-button">Guardá una copia de respaldo</button> para tenerlos siempre.</p></div>`;
+    <div class="local-note">${icon('shield')}<p>Tus registros quedan en este dispositivo.<br><button data-action="settings" class="inline-button">Guardá una copia de respaldo</button> para tenerlos siempre.</p></div>
+    <p class="microcopy version-label">Versión ${APP_VERSION}</p>`;
+}
+function backupReminder() {
+  const { due, days, pending } = backupStatus(state);
+  if (!due) return '';
+  const since = days === null ? 'Todavía no guardaste ningún respaldo' : `Pasaron ${days} días desde tu último respaldo`;
+  return `<section class="backup-reminder" role="status">${icon('shield')}<div><strong>${since}.</strong><p>${pending === 1 ? 'Hay 1 sesión que solo existe' : `Hay ${pending} sesiones que solo existen`} en este dispositivo.</p><button class="secondary" data-action="export">${icon('download')} Exportar ahora</button></div></section>`;
 }
 function exerciseDescription(e) {
   return `<dl class="description">${[['Músculos', e.muscles], ['Equipamiento', e.equipment], ['Posición inicial', e.start], ['Movimiento', e.movement], ['Para hacerlo con control', e.tips], ['Evitá', e.mistakes]].map(([label, text]) => `<div><dt>${label}</dt><dd>${esc(text) || 'Sin descripción.'}</dd></div>`).join('')}</dl>`;
@@ -209,12 +217,29 @@ function exportData() {
   showModal(`${modalHeader('Tu respaldo está listo.', 'UNA COPIA COMPLETA')}<p>Incluye ${state.routines.length} rutinas, ${state.sessions.length} sesiones y todos tus ejercicios y preferencias${state.activeSession ? ', incluida la sesión pendiente' : ''}.</p><a id="backup-save-link" class="primary wide" download="gym-tracker-backup-${localDate()}.json" href="${backupURL}">${icon('download')} Guardar archivo JSON</a><p class="field-note" style="margin-top:16px">Elegí dónde guardarlo y verificá que el archivo aparezca en Archivos o en tu nube. Si Safari abre una vista previa, usá Compartir → Guardar en Archivos.</p>`);
   $('#backup-save-link').addEventListener('click', () => {
     state.settings.lastBackupAt = new Date().toISOString();
-    persist();
+    if (persist()) render();
   });
 }
 function showSettings() {
-  showModal(`${modalHeader('Tus datos, con vos.', 'RESPALDOS Y AYUDA')}<div class="settings-intro">${icon('shield')}<p>Rutinas e historial se guardan únicamente en este navegador o app instalada. No se sincronizan entre dispositivos.</p></div><section class="settings-section"><h3>Una copia para quedarte tranquilo</h3><p>Guardá un respaldo en Archivos, iCloud Drive o Google Drive. Borrar los datos de Safari, cambiar de dirección web o perder el dispositivo puede eliminar tus registros.</p><button class="primary wide" data-action="export">${icon('download')} Exportar respaldo JSON</button><button class="secondary wide" data-action="import">${icon('upload')} Importar respaldo</button><p class="field-note">${state?.settings.lastBackupAt ? `Última exportación solicitada: ${dateLabel(state.settings.lastBackupAt.slice(0, 10))}. Verificá que el archivo se haya guardado.` : 'Todavía no solicitaste una exportación en este dispositivo.'}</p></section><section class="settings-section"><h3>Instalar en iPhone</h3><ol><li>Abrí esta dirección en Safari.</li><li>Tocá Compartir y luego «Agregar a pantalla de inicio».</li><li>Si aparece, dejá activado «Abrir como app web».</li><li>Abrí el icono con conexión una vez. Cuando diga «Disponible sin conexión», ya podés usarla en el gimnasio.</li></ol><p>Safari y la app instalada pueden tener datos separados. Si ya registraste sesiones en Safari, exportalas e importalas desde el icono instalado.</p></section><section class="settings-section"><h3>Estado de la aplicación</h3><p id="offline-status">Comprobando disponibilidad sin conexión…</p><button class="secondary" data-action="check-update">Buscar actualizaciones</button><p class="field-note">Actualizar conserva tus datos en esta misma dirección. Los cambios sin guardar del editor de rutinas deben guardarse primero.</p></section><p class="microcopy">Gym Tracker ${APP_VERSION} · Las rutinas iniciales son editables.<br>Adaptá el entrenamiento a cómo te sientas; si un movimiento duele, detenelo.</p>`);
+  showModal(`${modalHeader('Tus datos, con vos.', 'RESPALDOS Y AYUDA')}<div class="settings-intro">${icon('shield')}<p>Rutinas e historial se guardan únicamente en este navegador o app instalada. No se sincronizan entre dispositivos.</p></div><section class="settings-section"><h3>Una copia para quedarte tranquilo</h3><p>Guardá un respaldo en Archivos, iCloud Drive o Google Drive. Borrar los datos de Safari, cambiar de dirección web o perder el dispositivo puede eliminar tus registros.</p><button class="primary wide" data-action="export">${icon('download')} Exportar respaldo JSON</button><button class="secondary wide" data-action="import">${icon('upload')} Importar respaldo</button><p class="field-note">${state?.settings.lastBackupAt ? `Última exportación solicitada: ${dateLabel(state.settings.lastBackupAt.slice(0, 10))}. Verificá que el archivo se haya guardado.` : 'Todavía no solicitaste una exportación en este dispositivo.'}</p></section><section class="settings-section"><h3>Instalar en iPhone</h3><ol><li>Abrí esta dirección en Safari o Chrome.</li><li>Tocá Compartir y luego «Agregar a pantalla de inicio» (en Chrome, Compartir está en la barra de direcciones).</li><li>Si aparece, dejá activado «Abrir como app web».</li><li>Abrí el icono con conexión una vez. Cuando diga «Disponible sin conexión», ya podés usarla en el gimnasio.</li></ol><p>Safari, Chrome y la app instalada guardan datos por separado: usá siempre la misma. Si ya registraste sesiones en Safari, exportalas e importalas desde el icono instalado.</p></section><section class="settings-section"><h3>Estado de la aplicación</h3><p id="offline-status">Comprobando disponibilidad sin conexión…</p><p id="storage-status"></p><button class="secondary" data-action="check-update">Buscar actualizaciones</button><p class="field-note">Actualizar conserva tus datos en esta misma dirección. Los cambios sin guardar del editor de rutinas deben guardarse primero.</p></section><p class="microcopy">Gym Tracker ${APP_VERSION} · Las rutinas iniciales son editables.<br>Adaptá el entrenamiento a cómo te sientas; si un movimiento duele, detenelo.</p>`);
   updateOfflineStatus();
+  updateStorageStatus();
+}
+// Ask the browser to exempt our data from automatic cleanup. WebKit usually grants it to apps added to the home screen.
+let storagePersisted = null;
+async function requestPersistentStorage() {
+  try {
+    if (!navigator.storage?.persist) return;
+    storagePersisted = await navigator.storage.persisted() || await navigator.storage.persist();
+  } catch { storagePersisted = null; }
+  updateStorageStatus();
+}
+function updateStorageStatus() {
+  const el = $('#storage-status');
+  if (!el) return;
+  el.textContent = storagePersisted === true ? 'Almacenamiento protegido: el navegador no debería borrar tus datos automáticamente.'
+    : storagePersisted === false ? 'Almacenamiento no protegido: el navegador puede borrar los datos si no usás la app por un tiempo. Instalala en la pantalla de inicio y exportá respaldos.'
+    : '';
 }
 let offlineReady = false;
 function updateOfflineStatus() {
@@ -382,6 +407,7 @@ modal.addEventListener('cancel', event => {
   if (editor && $('#routine-form')) { event.preventDefault(); $('[data-action="close"]').click(); }
 });
 render();
+if (!fatal) requestPersistentStorage();
 
 // App-shell cache is versioned independently from personal data. Updates never clear localStorage.
 if ('serviceWorker' in navigator && window.isSecureContext) {
