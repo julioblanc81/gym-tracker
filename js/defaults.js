@@ -1,5 +1,6 @@
-export const SCHEMA_VERSION = 1;
-export const APP_VERSION = '1.1.0';
+import { ALTERNATIVE_IDS, alternativeDefinitions, alternativeParameters } from './catalog.js';
+export const SCHEMA_VERSION = 2;
+export const APP_VERSION = '1.2.0';
 
 const descriptions = [
   ['chest-press', 'Press de pecho en máquina', 'Pectorales, tríceps y hombros', 'Máquina de press de pecho', 'Sentate con la espalda apoyada y las empuñaduras a la altura del pecho.', 'Empujá hacia adelante y regresá lentamente.', 'Mantené los pies apoyados y usá una carga cómoda.', 'Evitar despegar la espalda o bloquear bruscamente los codos.'],
@@ -17,14 +18,16 @@ const descriptions = [
 export function createDefaults() {
   const exercises = Object.fromEntries(descriptions.map(([id, name, muscles, equipment, start, movement, tips, mistakes]) => [id, {
     id, name, muscles, equipment, start, movement, tips, mistakes,
-    measurement: id === 'plank' ? 'seconds' : 'reps'
+    measurement: id === 'plank' ? 'seconds' : 'reps', image: `builtin:${id}`
   }]));
   const entry = id => ({ exerciseId: id, sets: 2, target: id === 'plank' ? 20 : id === 'bird-dog' ? 8 : 12,
-    targetNote: id === 'plank' ? '20–30 segundos' : id === 'bird-dog' ? 'Por lado · ajustable' : '12–15 repeticiones' });
+    targetNote: id === 'plank' ? '20–30 segundos' : id === 'bird-dog' ? 'Por lado · ajustable' : '12–15 repeticiones',
+    weight: null, alternatives: (ALTERNATIVE_IDS[id] ?? []).map(alt => alternativeParameters(alt)) });
   return {
     schemaVersion: SCHEMA_VERSION,
     settings: { lastRoutineId: 'day-1', lastBackupAt: null },
-    exercises,
+    exercises: { ...exercises, ...alternativeDefinitions() },
+    images: {},
     routines: [
       { id: 'day-1', name: 'Día 1', subtitle: 'Empuje, espalda y estabilidad', rounds: 2, cardio: { name: 'Bicicleta fija', minutes: 30, note: 'Intensidad moderada: un ritmo que te permita conversar.' }, entries: ['chest-press', 'seated-row', 'lateral-raise', 'triceps', 'plank'].map(entry) },
       { id: 'day-2', name: 'Día 2', subtitle: 'Tren superior y control', rounds: 2, cardio: { name: 'Bicicleta fija', minutes: 30, note: 'Variaciones moderadas según cómo te sientas y tu recuperación.' }, entries: ['pulldown', 'incline-press', 'shoulder-press', 'biceps', 'bird-dog'].map(entry) }

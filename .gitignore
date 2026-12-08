@@ -6,3 +6,4 @@ backups/
 *backup*.json
 test-results/
 .DS_Store
+.qa/

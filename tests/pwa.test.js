@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile, access } from 'node:fs/promises';
+import { ILLUSTRATIONS } from '../js/catalog.js';
 const source = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
 function worker(versionSource = source, storage = new Map()) {
   const listeners = {}, scope = 'https://example.test/gym-tracker/';
@@ -35,7 +36,9 @@ function worker(versionSource = source, storage = new Map()) {
 test('all precached assets exist, including every JavaScript module and icon', async () => {
   const paths = source.match(/const ASSETS = \[([\s\S]*?)\];/)[1].match(/'[^']+'/g).map(s => s.slice(1,-1));
   for (const path of paths) await access(new URL(`../${path === './' ? 'index.html' : path}`, import.meta.url));
-  for (const module of ['app','defaults','model','storage','backup']) assert.ok(paths.includes(`./js/${module}.js`));
+  for (const module of ['app','defaults','model','storage','backup','cardio','media','catalog']) assert.ok(paths.includes(`./js/${module}.js`));
+  assert.ok(paths.includes('./css/features.css'));
+  for (const id of Object.keys(ILLUSTRATIONS)) assert.ok(paths.includes(`./illustrations/${id}.svg`));
   const manifest = JSON.parse(await readFile(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
   assert.equal(manifest.display, 'standalone'); assert.equal(manifest.scope, './'); assert.equal(manifest.start_url, './');
 });
@@ -44,6 +47,8 @@ test('cached shell serves navigation and modules offline under a repository subp
   assert.equal((await w.request('')).url, `${w.scope}`);
   assert.equal((await w.request('index.html?from=home')).url, `${w.scope}index.html`);
   assert.equal((await w.request('js/model.js', 'cors')).url, `${w.scope}js/model.js`);
+  assert.equal((await w.request('js/cardio.js', 'cors')).url, `${w.scope}js/cardio.js`);
+  assert.equal((await w.request('illustrations/db-chest.svg', 'cors')).url, `${w.scope}illustrations/db-chest.svg`);
   assert.equal(w.counters.network, 0);
 });
 test('version update removes only old Gym Tracker shell caches', async () => {

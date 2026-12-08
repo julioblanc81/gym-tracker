@@ -1,4 +1,6 @@
 import { createDefaults, SCHEMA_VERSION } from './defaults.js';
+import { alternativeDefinitions, ILLUSTRATIONS } from './catalog.js';
+import { validImageRef, validImageData } from './media.js';
 export const clone = value => JSON.parse(JSON.stringify(value));
 export const uid = () => globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 export function localDate(now = new Date()) {
@@ -20,18 +22,56 @@ export function startSession(state, routineId, now = new Date()) {
     startedAt: now.toISOString(), date: localDate(now), finishedAt: null,
     cardio: { ...clone(routine.cardio), plannedMinutes: routine.cardio.minutes, minutes: routine.cardio.minutes, done: false },
     exercises: routine.entries.map(entry => {
-      const definition = state.exercises[entry.exerciseId];
-      const last = state.lastValues[entry.exerciseId];
-      return { ...clone(definition), plannedTarget: entry.target, targetNote: entry.targetNote,
-        sets: Array.from({ length: entry.sets }, (_, i) => ({
-          weight: last?.measurement === definition.measurement ? (last.sets[i]?.weight ?? last.sets.at(-1)?.weight ?? null) : null,
-          value: last?.measurement === definition.measurement ? (last.sets[i]?.value ?? last.sets.at(-1)?.value ?? entry.target) : entry.target,
-          done: false
-        })), suggested: Boolean(last?.measurement === definition.measurement)
-      };
+      const snapshot = snapshotVariant(state, entry);
+      return { ...snapshot, sets: Array.from({ length: entry.sets }, (_, i) => suggestedSet(state, snapshot, i)),
+        alternatives: (entry.alternatives ?? []).map(alt => snapshotVariant(state, alt)) };
     }), effort: null, notes: ''
   };
   return state.activeSession;
+}
+function snapshotVariant(state, entry) {
+  const definition = state.exercises[entry.exerciseId];
+  return { ...clone(definition), plannedTarget: entry.target, targetNote: entry.targetNote,
+    plannedSets: entry.sets, plannedWeight: entry.weight ?? null,
+    suggested: state.lastValues[definition.id]?.measurement === definition.measurement };
+}
+function suggestedSet(state, variant, index, performed = false) {
+  const last = state.lastValues[variant.id];
+  const lastSet = last?.measurement === variant.measurement ? last.sets[index] ?? last.sets.at(-1) : null;
+  const set = { weight: lastSet ? lastSet.weight : variant.plannedWeight ?? null,
+    value: lastSet?.value ?? variant.plannedTarget, done: false };
+  if (performed) { set.performed = clone(variant); set.suggested = Boolean(lastSet); }
+  return set;
+}
+export function performedExercise(planned, set) { return set.performed ?? planned; }
+export function substituteExercise(state, exerciseIndex, alternativeId, setIndex = null, allowCompleted = false) {
+  const exercise = state.activeSession?.exercises[exerciseIndex];
+  if (!exercise) throw new Error('No se encontró el ejercicio de esta sesión.');
+  const primary = alternativeId === exercise.id;
+  const variant = primary ? exercise : (exercise.alternatives ?? []).find(e => e.id === alternativeId);
+  if (!variant) throw new Error('La alternativa no estaba disponible al iniciar esta sesión.');
+  const makeSet = i => suggestedSet(state, variant, i, !primary);
+  if (setIndex !== null) {
+    const set = exercise.sets[setIndex];
+    if (!set) throw new Error('No se encontró la serie.');
+    if (set.done && !allowCompleted) throw new Error('Confirmá el cambio de una serie ya completada.');
+    exercise.sets[setIndex] = makeSet(setIndex);
+  } else if (exercise.sets.every(s => !s.done)) {
+    exercise.sets = Array.from({ length: variant.plannedSets ?? exercise.sets.length }, (_, i) => makeSet(i));
+  } else {
+    // Keep every completed set, including its original values and exercise snapshot.
+    if (exercise.sets.every(s => s.done)) throw new Error('Todas las series están completas. Elegí una serie para corregirla.');
+    exercise.sets = exercise.sets.map((set, i) => set.done ? set : makeSet(i));
+  }
+  return exercise;
+}
+export function restartSessionSnapshot(session, now = new Date()) {
+  const fresh = clone(session);
+  Object.assign(fresh, { id: uid(), startedAt: now.toISOString(), finishedAt: null, date: localDate(now), notes: '', effort: null });
+  const seconds = Math.round(fresh.cardio.plannedMinutes * 60);
+  Object.assign(fresh.cardio, { minutes: seconds / 60, durationSeconds: seconds, calories: null, distanceKm: null, done: false });
+  fresh.exercises.forEach(e => { e.sets = Array.from({ length: e.plannedSets ?? e.sets.length }, () => ({ done: false, weight: null, value: e.plannedTarget })); });
+  return fresh;
 }
 export function progress(session) {
   const completed = session.exercises.reduce((n, e) => n + e.sets.filter(s => s.done).length, session.cardio.done ? 1 : 0);
@@ -55,17 +95,24 @@ export function finishSession(state, now = new Date()) {
   session.finishedAt = now.toISOString();
   state.sessions.unshift(session);
   // Only actually completed sets become editable suggestions for future sessions.
-  for (const exercise of session.exercises) {
-    const sets = exercise.sets.filter(s => s.done).map(({ weight, value }) => ({ weight, value }));
-    if (sets.length) state.lastValues[exercise.id] = { measurement: exercise.measurement, sets, date: session.date };
+  const groups = new Map();
+  for (const exercise of session.exercises) for (const set of exercise.sets.filter(s => s.done)) {
+    const actual = performedExercise(exercise, set), key = `${actual.id}/${actual.measurement}`;
+    if (!groups.has(key)) groups.set(key, { id: actual.id, measurement: actual.measurement, sets: [], date: session.date });
+    groups.get(key).sets.push({ weight: set.weight, value: set.value });
   }
+  for (const { id, ...values } of groups.values()) state.lastValues[id] = values;
   state.activeSession = null;
   return session;
 }
-export function saveRoutine(state, routine, definitions) {
+export function saveRoutine(state, routine, definitions, images = {}) {
   if (!routine.name.trim()) throw new Error('La rutina necesita un nombre.');
   if (!routine.entries.length) throw new Error('Agregá al menos un ejercicio.');
   const candidate = clone(state);
+  for (const [key, data] of Object.entries(images)) {
+    if (Object.hasOwn(candidate.images, key) && candidate.images[key] !== data) throw new Error('Las imágenes guardadas no se pueden sobrescribir: agregá una nueva.');
+    candidate.images[key] = data;
+  }
   for (const definition of definitions) candidate.exercises[definition.id] = clone(definition);
   const index = candidate.routines.findIndex(r => r.id === routine.id);
   if (index < 0) candidate.routines.push(clone(routine));
@@ -73,6 +120,7 @@ export function saveRoutine(state, routine, definitions) {
   validateState(candidate);
   state.exercises = candidate.exercises;
   state.routines = candidate.routines;
+  state.images = candidate.images;
 }
 
 function assert(ok, message = 'El respaldo contiene datos no válidos.') { if (!ok) throw new Error(message); }
@@ -84,15 +132,24 @@ function count(value, max = 20) { return Number.isInteger(value) && value >= 1 &
 function date(value) { return text(value, 10) && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T12:00:00Z`)) && new Date(`${value}T12:00:00Z`).toISOString().slice(0, 10) === value; }
 function timestamp(value) { return text(value, 40) && Number.isFinite(Date.parse(value)); }
 function unique(values) { return new Set(values).size === values.length; }
-function definition(e) {
+function definition(e, images) {
   assert(plain(e) && id(e.id) && text(e.name, 120) && e.name.trim().length > 0 && ['reps', 'seconds'].includes(e.measurement));
   for (const key of ['muscles', 'equipment', 'start', 'movement', 'tips', 'mistakes']) assert(text(e[key]));
+  assert(validImageRef(e.image, images));
 }
 function cardio(c, session = false) {
   assert(plain(c) && text(c.name, 120) && c.name.trim() && text(c.note) && (session ? c.minutes === null || num(c.minutes, 1440) : num(c.minutes, 1440)));
   if (session) assert(num(c.plannedMinutes, 1440) && typeof c.done === 'boolean' && (!c.done || c.minutes > 0));
+  if (c.durationSeconds !== undefined) assert(c.durationSeconds === null ? c.minutes === null : Number.isInteger(c.durationSeconds) && num(c.durationSeconds, 86400) && Math.abs(c.minutes * 60 - c.durationSeconds) < .00001);
+  for (const key of ['calories', 'distanceKm']) if (c[key] !== undefined) assert(c[key] === null || num(c[key], key === 'calories' ? 100000 : 10000));
 }
-function session(s, finished) {
+function variant(e, images) {
+  definition(e, images);
+  assert(num(e.plannedTarget) && e.plannedTarget > 0 && text(e.targetNote, 200) && typeof e.suggested === 'boolean');
+  if (e.plannedSets !== undefined) assert(count(e.plannedSets));
+  if (e.plannedWeight !== undefined) assert(e.plannedWeight === null || num(e.plannedWeight));
+}
+function session(s, finished, images) {
   assert(plain(s) && id(s.id) && id(s.routineId) && text(s.name, 120) && s.name.trim() && text(s.subtitle, 200));
   assert(count(s.rounds) && date(s.date) && timestamp(s.startedAt) && (finished ? timestamp(s.finishedAt) : s.finishedAt === null));
   assert(s.effort === null || count(s.effort, 10));
@@ -100,30 +157,53 @@ function session(s, finished) {
   assert(unique(s.exercises.map(e => e.id)));
   cardio(s.cardio, true);
   for (const e of s.exercises) {
-    definition(e);
+    definition(e, images);
     assert(num(e.plannedTarget) && text(e.targetNote, 200) && typeof e.suggested === 'boolean' && Array.isArray(e.sets) && count(e.sets.length));
-    for (const set of e.sets) assert(plain(set) && (set.weight === null || num(set.weight)) && (set.value === null || num(set.value)) && typeof set.done === 'boolean' && (!set.done || set.value > 0));
+    if (e.plannedSets !== undefined) assert(count(e.plannedSets));
+    if (e.plannedWeight !== undefined) assert(e.plannedWeight === null || num(e.plannedWeight));
+    if (e.alternatives !== undefined) {
+      assert(Array.isArray(e.alternatives) && e.alternatives.length <= 20 && unique(e.alternatives.map(a => a.id)));
+      e.alternatives.forEach(a => { variant(a, images); assert(a.id !== e.id); });
+    }
+    for (const set of e.sets) {
+      assert(plain(set) && (set.weight === null || num(set.weight)) && (set.value === null || num(set.value)) && typeof set.done === 'boolean' && (!set.done || set.value > 0));
+      if (set.performed !== undefined) { variant(set.performed, images); assert((e.alternatives ?? []).some(a => a.id === set.performed.id)); }
+      if (set.suggested !== undefined) assert(typeof set.suggested === 'boolean');
+    }
   }
 }
-export function validateState(state) {
+function parameters(entry, exercises) {
+  assert(plain(entry) && id(entry.exerciseId) && Object.hasOwn(exercises, entry.exerciseId) && count(entry.sets) && num(entry.target) && entry.target > 0 && text(entry.targetNote, 200));
+  if (entry.weight !== undefined) assert(entry.weight === null || num(entry.weight));
+}
+export function validateState(state, expectedVersion = SCHEMA_VERSION) {
   assert(plain(state));
-  assert(state.schemaVersion === SCHEMA_VERSION, 'La versión del respaldo no es compatible con esta aplicación.');
+  assert(state.schemaVersion === expectedVersion, 'La versión del respaldo no es compatible con esta aplicación.');
   // Reject dangerous keys at any depth before merging any imported objects.
   assert(!/"(?:__proto__|prototype|constructor)"\s*:/.test(JSON.stringify(state)));
   assert(plain(state.settings) && (state.settings.lastRoutineId === null || id(state.settings.lastRoutineId)) && (state.settings.lastBackupAt === null || timestamp(state.settings.lastBackupAt)));
+  const images = state.images ?? {};
+  assert((expectedVersion === 1 || state.images !== undefined) && plain(images) && Object.keys(images).length <= 1000);
+  for (const [key, data] of Object.entries(images)) assert(id(key) && validImageData(data));
   assert(plain(state.exercises) && Object.keys(state.exercises).length <= 1000);
-  for (const [key, e] of Object.entries(state.exercises)) { definition(e); assert(id(key) && key === e.id); }
+  for (const [key, e] of Object.entries(state.exercises)) { definition(e, images); assert(id(key) && key === e.id); }
   assert(Array.isArray(state.routines) && count(state.routines.length, 100) && unique(state.routines.map(r => r.id)));
   for (const r of state.routines) {
     assert(plain(r) && id(r.id) && text(r.name, 120) && r.name.trim() && text(r.subtitle, 200) && count(r.rounds));
     cardio(r.cardio);
     assert(Array.isArray(r.entries) && count(r.entries.length, 100) && unique(r.entries.map(e => e.exerciseId)));
-    for (const e of r.entries) assert(plain(e) && id(e.exerciseId) && Object.hasOwn(state.exercises, e.exerciseId) && count(e.sets) && num(e.target) && e.target > 0 && text(e.targetNote, 200));
+    for (const e of r.entries) {
+      parameters(e, state.exercises);
+      if (e.alternatives !== undefined) {
+        assert(Array.isArray(e.alternatives) && e.alternatives.length <= 20 && unique(e.alternatives.map(a => a.exerciseId)));
+        e.alternatives.forEach(a => { parameters(a, state.exercises); assert(a.exerciseId !== e.exerciseId); });
+      }
+    }
   }
   assert(Array.isArray(state.sessions) && state.sessions.length <= 20000 && unique(state.sessions.map(s => s.id)));
-  state.sessions.forEach(s => session(s, true));
+  state.sessions.forEach(s => session(s, true, images));
   assert(state.activeSession === null || plain(state.activeSession));
-  if (state.activeSession) { session(state.activeSession, false); assert(!state.sessions.some(s => s.id === state.activeSession.id)); }
+  if (state.activeSession) { session(state.activeSession, false, images); assert(!state.sessions.some(s => s.id === state.activeSession.id)); }
   assert(plain(state.lastValues) && Object.keys(state.lastValues).length <= 1000);
   for (const [key, value] of Object.entries(state.lastValues)) {
     assert(id(key) && plain(value) && ['reps', 'seconds'].includes(value.measurement) && date(value.date) && Array.isArray(value.sets) && count(value.sets.length));
@@ -132,8 +212,16 @@ export function validateState(state) {
   return state;
 }
 export function migrateState(raw) {
-  // v1 is the first schema. Future migrations go here; never reset unknown versions.
-  return validateState(clone(raw));
+  const state = clone(raw);
+  if (state.schemaVersion === 1) {
+    validateState(state, 1); // Validate before transforming; never reconstruct historical sessions.
+    state.schemaVersion = SCHEMA_VERSION;
+    state.images ??= {};
+    for (const e of Object.values(state.exercises)) e.image ??= `builtin:${Object.hasOwn(ILLUSTRATIONS, e.id) ? e.id : 'generic'}`;
+    for (const [key, e] of Object.entries(alternativeDefinitions())) if (!Object.hasOwn(state.exercises, key) && Object.keys(state.exercises).length < 1000) state.exercises[key] = e;
+    // Existing custom routines, historical snapshots and pending sessions are kept byte-for-byte.
+  }
+  return validateState(state);
 }
 export const BACKUP_REMINDER_DAYS = 14;
 // Reminder is a pure function so it can be tested; it only reads state.

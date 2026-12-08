@@ -1,0 +1,75 @@
+/* Exercise media, per-set substitutions and precise aerobic records. */
+.exercise-thumbnail {
+  flex: none;
+  width: 80px;
+  height: 54px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 2px;
+  background: #f0f5ef;
+  overflow: hidden;
+}
+.exercise-thumbnail img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.exercise-thumbnail.large { width: 100%; height: auto; aspect-ratio: 640 / 340; margin: 4px 0 18px; }
+.preview-item { gap: 10px; }
+.preview-item .exercise-thumbnail { width: 64px; height: 50px; }
+.exercise-card-heading > div { flex: 1; min-width: 0; }
+.exercise-card-heading .eyebrow { font-size: .625rem; margin-bottom: 5px; }
+#image-modal { max-width: 960px; }
+.expanded-exercise-image { width: 100%; max-height: 65dvh; object-fit: contain; display: block; border-radius: 16px; background: #fff; }
+.duration-fields { clear: both; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; border: 0; padding: 12px 0 0; margin: 18px 0 0; }
+.duration-fields legend { font-size: .875rem; font-weight: 500; color: var(--muted); padding: 0; }
+.duration-fields .field { margin-bottom: 16px; }
+.duration-fields input { font-variant-numeric: tabular-nums; text-align: center; }
+.cardio-card > .field-note { clear: both; margin-left: 0; }
+.cardio-details { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; padding: 16px 0; border-block: 1px solid var(--line); }
+.cardio-details dt { font-size: .8125rem; color: var(--muted); }
+.cardio-details dd { font-size: .9375rem; margin: 3px 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.alternatives-button { margin: 0 0 18px; font-size: .875rem; }
+.set-block + .set-block { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+.set-identity { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.set-identity > div { min-width: 0; }
+.set-identity strong { font-size: .875rem; font-weight: 600; display: block; }
+.set-identity small { display: block; margin-top: 4px; color: var(--muted); font-size: .8125rem; }
+.set-identity .text-button { flex: none; padding: 0 4px; min-height: 44px; }
+.exercise-card .performed-description { margin: 0 0 12px; }
+.alternative-choices { display: grid; gap: 16px; }
+.alternative-choice { border: 1px solid var(--line); border-radius: 18px; padding: 20px; background: #fff; }
+.alternative-choice h3 { margin: 0; }
+.alternative-choice .card-title { align-items: flex-start; }
+.alternative-choice .eyebrow { font-size: .625rem; }
+.alternative-choice > p { margin: 16px 0 12px; font-size: .875rem; }
+.alternative-choice details { margin-bottom: 16px; }
+.history-set-detail { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.history-set-detail > .eyebrow { font-size: .625rem; }
+.history-set-detail > strong { font-size: .9375rem; }
+.history-set-detail > p { font-size: .875rem; margin: 5px 0 0; }
+.history-summary { gap: 20px; }
+.history-summary strong { font-variant-numeric: tabular-nums; }
+.image-editor { padding: 14px; margin: 18px 0; border: 1px solid var(--line); border-radius: 16px; background: #f6f9f6; }
+.image-editor .large { max-height: 210px; margin-top: 0; }
+.image-editor .field-note { margin-top: 14px; margin-bottom: 0; }
+.image-upload { display: flex; position: relative; cursor: pointer; }
+.image-upload input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.image-upload:focus-within { outline: 2px solid var(--green); outline-offset: 3px; }
+.alternatives-editor { padding-top: 20px; margin-top: 18px; border-top: 1px solid var(--line); }
+.alternatives-editor h4 { margin: 0 0 16px; }
+.alternative-editor { border: 1px solid #c8d8c5; border-radius: 14px; padding: 0 12px; margin: 12px 0; background: #f1f6ef; }
+.alternative-editor > summary { padding: 14px 0; }
+.alternative-editor > summary span { font-weight: 600; font-size: .9375rem; }
+.alternative-editor > summary small { display: block; font-size: .8125rem; color: var(--muted); }
+.alternative-add-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.alternative-add-actions button { font-size: .875rem; }
+.reorder-actions button { max-width: 100%; }
+@media (max-width: 600px) {
+  .exercise-card-heading { gap: 9px; }
+  .exercise-card-heading .exercise-thumbnail { width: 64px; height: 50px; }
+  .exercise-card-heading .exercise-number { display: none; }
+  .duration-fields { gap: 10px; }
+  .duration-fields input { padding-inline: 6px; }
+  .history-summary strong { font-size: 1.75rem; }
+  .alternative-choice { padding: 16px; }
+  .alternative-choice .card-title { gap: 10px; }
+  .alternative-choice .exercise-thumbnail { width: 70px; }
+  .cardio-details { gap: 10px; }
+}

@@ -1,0 +1,5 @@
+Las ilustraciones SVG de este directorio son esquemas vectoriales originales del proyecto Gym Tracker.
+Se ofrecen bajo CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+No contienen fotografías ni material de terceros.
+Fuente editable y generación reproducible: scripts/illustrations.mjs.
+Son ayudas visuales esquemáticas; la ficha de cada ejercicio describe los apoyos, el movimiento y la alternancia de lados.

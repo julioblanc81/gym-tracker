@@ -20,7 +20,8 @@ test('both initial routines have five complete exercise descriptions and validat
   const state = initialState();
   validateState(state);
   assert.equal(state.routines.length, 2);
-  assert.equal(Object.keys(state.exercises).length, 10);
+  assert.equal(state.routines.flatMap(r=>r.entries).length, 10);
+  assert.equal(Object.keys(state.exercises).length, 19);
   for (const e of Object.values(state.exercises)) for (const field of ['name','muscles','equipment','start','movement','tips','mistakes']) assert.ok(e[field]);
 });
 test('date uses local calendar components rather than UTC truncation', () => {

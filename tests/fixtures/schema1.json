@@ -1,0 +1,574 @@
+{
+  "schemaVersion": 1,
+  "settings": {
+    "lastRoutineId": "day-2",
+    "lastBackupAt": null
+  },
+  "exercises": {
+    "chest-press": {
+      "id": "chest-press",
+      "name": "Press de pecho en máquina",
+      "muscles": "Pectorales, tríceps y hombros",
+      "equipment": "Máquina de press de pecho",
+      "start": "Sentate con la espalda apoyada y las empuñaduras a la altura del pecho.",
+      "movement": "Empujá hacia adelante y regresá lentamente.",
+      "tips": "Mantené los pies apoyados y usá una carga cómoda.",
+      "mistakes": "Evitar despegar la espalda o bloquear bruscamente los codos.",
+      "measurement": "reps"
+    },
+    "seated-row": {
+      "id": "seated-row",
+      "name": "Remo sentado",
+      "muscles": "Espalda y bíceps",
+      "equipment": "Polea baja con asiento",
+      "start": "Sentate frente a la polea, con los pies apoyados y el torso estable.",
+      "movement": "Llevá las empuñaduras hacia el abdomen y volvé con control.",
+      "tips": "Mantené los hombros relajados y respiración continua.",
+      "mistakes": "Evitar balancear el torso o tirar con impulso.",
+      "measurement": "reps"
+    },
+    "lateral-raise": {
+      "id": "lateral-raise",
+      "name": "Elevaciones laterales",
+      "muscles": "Deltoides laterales",
+      "equipment": "Dos mancuernas livianas",
+      "start": "De pie, con los brazos a los costados y los codos ligeramente flexionados.",
+      "movement": "Elevá los brazos hacia los costados hasta una altura cómoda, aproximadamente la de los hombros.",
+      "tips": "Subí y bajá lentamente, sin encoger los hombros.",
+      "mistakes": "Evitar impulso del cuerpo o elevar por encima de un rango cómodo.",
+      "measurement": "reps"
+    },
+    "triceps": {
+      "id": "triceps",
+      "name": "Tríceps en polea",
+      "muscles": "Tríceps",
+      "equipment": "Polea alta y barra o cuerda",
+      "start": "De pie frente a la polea, con los codos cerca del cuerpo.",
+      "movement": "Extendé los antebrazos hacia abajo y regresá con control.",
+      "tips": "Mantené el torso estable y los hombros relajados.",
+      "mistakes": "Evitar separar los codos o usar el peso del cuerpo.",
+      "measurement": "reps"
+    },
+    "plank": {
+      "id": "plank",
+      "name": "Plancha abdominal",
+      "muscles": "Abdomen y estabilidad del tronco",
+      "equipment": "Colchoneta",
+      "start": "Apoyá antebrazos y puntas de pies, con los codos debajo de los hombros.",
+      "movement": "Sostené el cuerpo alineado durante el tiempo que resulte cómodo.",
+      "tips": "Respirá normalmente y adaptá el apoyo si hace falta.",
+      "mistakes": "Evitar contener la respiración o hundir la zona lumbar.",
+      "measurement": "seconds"
+    },
+    "pulldown": {
+      "id": "pulldown",
+      "name": "Jalón al pecho",
+      "muscles": "Dorsales y bíceps",
+      "equipment": "Polea alta con asiento",
+      "start": "Sentate con los muslos sujetos y tomá la barra con un agarre cómodo.",
+      "movement": "Llevá la barra hacia la parte superior del pecho y regresá lentamente.",
+      "tips": "Mantené el torso estable y los hombros alejados de las orejas.",
+      "mistakes": "Evitar llevar la barra detrás de la nuca o tirar con impulso.",
+      "measurement": "reps"
+    },
+    "incline-press": {
+      "id": "incline-press",
+      "name": "Press inclinado de pecho",
+      "muscles": "Pectorales y hombros",
+      "equipment": "Máquina inclinada o banco inclinado y mancuernas",
+      "start": "Apoyá la espalda en el respaldo inclinado y los pies en el suelo.",
+      "movement": "Empujá las empuñaduras o mancuernas y regresá con control.",
+      "tips": "Usá un recorrido cómodo y mantené la espalda apoyada.",
+      "mistakes": "Evitar arquear exageradamente la espalda o rebotar al bajar.",
+      "measurement": "reps"
+    },
+    "shoulder-press": {
+      "id": "shoulder-press",
+      "name": "Press de hombros",
+      "muscles": "Deltoides y tríceps",
+      "equipment": "Máquina o mancuernas",
+      "start": "Con la espalda estable, ubicá las empuñaduras a la altura de los hombros.",
+      "movement": "Empujá hacia arriba y regresá lentamente.",
+      "tips": "Mantené un rango cómodo y una respiración continua.",
+      "mistakes": "Evitar impulso de piernas o arquear la espalda.",
+      "measurement": "reps"
+    },
+    "biceps": {
+      "id": "biceps",
+      "name": "Curl de bíceps",
+      "muscles": "Bíceps",
+      "equipment": "Mancuernas",
+      "start": "De pie, con el torso estable, los brazos a los costados y las palmas hacia adelante.",
+      "movement": "Flexioná los codos para levantar las mancuernas y bajá lentamente.",
+      "tips": "Mantené los codos cerca del cuerpo.",
+      "mistakes": "Evitar balancear el torso o levantar los hombros.",
+      "measurement": "reps"
+    },
+    "bird-dog": {
+      "id": "bird-dog",
+      "name": "Bird dog",
+      "muscles": "Estabilidad abdominal y lumbar",
+      "equipment": "Colchoneta",
+      "start": "En cuatro apoyos, ubicá manos bajo hombros y rodillas bajo caderas.",
+      "movement": "Extendé un brazo y la pierna contraria, regresá y alterná de lado.",
+      "tips": "Movete lentamente, manteniendo la pelvis estable.",
+      "mistakes": "Evitar girar el tronco o elevar excesivamente la pierna.",
+      "measurement": "reps"
+    },
+    "custom-legacy": {
+      "id": "custom-legacy",
+      "name": "Personalizado anterior",
+      "muscles": "Pectorales, tríceps y hombros",
+      "equipment": "Máquina de press de pecho",
+      "start": "Sentate con la espalda apoyada y las empuñaduras a la altura del pecho.",
+      "movement": "Empujá hacia adelante y regresá lentamente.",
+      "tips": "Mantené los pies apoyados y usá una carga cómoda.",
+      "mistakes": "Evitar despegar la espalda o bloquear bruscamente los codos.",
+      "measurement": "reps"
+    }
+  },
+  "routines": [
+    {
+      "id": "day-1",
+      "name": "Rutina personalizada v1",
+      "subtitle": "Empuje, espalda y estabilidad",
+      "rounds": 2,
+      "cardio": {
+        "name": "Bicicleta fija",
+        "minutes": 30,
+        "note": "Intensidad moderada: un ritmo que te permita conversar."
+      },
+      "entries": [
+        {
+          "exerciseId": "chest-press",
+          "sets": 2,
+          "target": 12,
+          "targetNote": "12–15 repeticiones"
+        },
+        {
+          "exerciseId": "seated-row",
+          "sets": 2,
+          "target": 12,
+          "targetNote": "12–15 repeticiones"
+        },
+        {
+          "exerciseId": "lateral-raise",
+          "sets": 2,
+          "target": 12,
+          "targetNote": "12–15 repeticiones"
+        },
+        {
+          "exerciseId": "triceps",
+          "sets": 2,
+          "target": 12,
+          "targetNote": "12–15 repeticiones"
+        },
+        {
+          "exerciseId": "plank",
+          "sets": 2,
+          "target": 20,
+          "targetNote": "20–30 segundos"
+        }
+      ]
+    },
+    {
+      "id": "day-2",
+      "name": "Día 2",
+      "subtitle": "Tren superior y control",
+      "rounds": 2,
+      "cardio": {
+        "name": "Bicicleta fija",
+        "minutes": 30,
+        "note": "Variaciones moderadas según cómo te sientas y tu recuperación."
+      },
+      "entries": [
+        {
+          "exerciseId": "custom-legacy",
+          "sets": 2,
+          "target": 12,
+          "targetNote": "12–15 repeticiones"
+        },
+        {
+          "exerciseId": "incline-press",
+          "sets": 2,
+          "target": 12,
+          "targetNote": "12–15 repeticiones"
+        },
+        {
+          "exerciseId": "shoulder-press",
+          "sets": 2,
+          "target": 12,
+          "targetNote": "12–15 repeticiones"
+        },
+        {
+          "exerciseId": "biceps",
+          "sets": 2,
+          "target": 12,
+          "targetNote": "12–15 repeticiones"
+        },
+        {
+          "exerciseId": "bird-dog",
+          "sets": 2,
+          "target": 8,
+          "targetNote": "Por lado · ajustable"
+        }
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "id": "27933165-713a-4ed6-add8-71729d3982c9",
+      "routineId": "day-1",
+      "name": "Rutina personalizada v1",
+      "subtitle": "Empuje, espalda y estabilidad",
+      "rounds": 2,
+      "startedAt": "2026-12-01T10:00:00.000Z",
+      "date": "2026-12-01",
+      "finishedAt": "2026-12-01T11:00:00.000Z",
+      "cardio": {
+        "name": "Bicicleta fija",
+        "minutes": 24.5,
+        "note": "Intensidad moderada: un ritmo que te permita conversar.",
+        "plannedMinutes": 30,
+        "done": true
+      },
+      "exercises": [
+        {
+          "id": "chest-press",
+          "name": "Press de pecho en máquina",
+          "muscles": "Pectorales, tríceps y hombros",
+          "equipment": "Máquina de press de pecho",
+          "start": "Sentate con la espalda apoyada y las empuñaduras a la altura del pecho.",
+          "movement": "Empujá hacia adelante y regresá lentamente.",
+          "tips": "Mantené los pies apoyados y usá una carga cómoda.",
+          "mistakes": "Evitar despegar la espalda o bloquear bruscamente los codos.",
+          "measurement": "reps",
+          "plannedTarget": 12,
+          "targetNote": "12–15 repeticiones",
+          "sets": [
+            {
+              "weight": 17.25,
+              "value": 12,
+              "done": true
+            },
+            {
+              "weight": null,
+              "value": 12,
+              "done": false
+            }
+          ],
+          "suggested": false
+        },
+        {
+          "id": "seated-row",
+          "name": "Remo sentado",
+          "muscles": "Espalda y bíceps",
+          "equipment": "Polea baja con asiento",
+          "start": "Sentate frente a la polea, con los pies apoyados y el torso estable.",
+          "movement": "Llevá las empuñaduras hacia el abdomen y volvé con control.",
+          "tips": "Mantené los hombros relajados y respiración continua.",
+          "mistakes": "Evitar balancear el torso o tirar con impulso.",
+          "measurement": "reps",
+          "plannedTarget": 12,
+          "targetNote": "12–15 repeticiones",
+          "sets": [
+            {
+              "weight": null,
+              "value": 12,
+              "done": true
+            },
+            {
+              "weight": null,
+              "value": 12,
+              "done": false
+            }
+          ],
+          "suggested": false
+        },
+        {
+          "id": "lateral-raise",
+          "name": "Elevaciones laterales",
+          "muscles": "Deltoides laterales",
+          "equipment": "Dos mancuernas livianas",
+          "start": "De pie, con los brazos a los costados y los codos ligeramente flexionados.",
+          "movement": "Elevá los brazos hacia los costados hasta una altura cómoda, aproximadamente la de los hombros.",
+          "tips": "Subí y bajá lentamente, sin encoger los hombros.",
+          "mistakes": "Evitar impulso del cuerpo o elevar por encima de un rango cómodo.",
+          "measurement": "reps",
+          "plannedTarget": 12,
+          "targetNote": "12–15 repeticiones",
+          "sets": [
+            {
+              "weight": null,
+              "value": 12,
+              "done": true
+            },
+            {
+              "weight": null,
+              "value": 12,
+              "done": false
+            }
+          ],
+          "suggested": false
+        },
+        {
+          "id": "triceps",
+          "name": "Tríceps en polea",
+          "muscles": "Tríceps",
+          "equipment": "Polea alta y barra o cuerda",
+          "start": "De pie frente a la polea, con los codos cerca del cuerpo.",
+          "movement": "Extendé los antebrazos hacia abajo y regresá con control.",
+          "tips": "Mantené el torso estable y los hombros relajados.",
+          "mistakes": "Evitar separar los codos o usar el peso del cuerpo.",
+          "measurement": "reps",
+          "plannedTarget": 12,
+          "targetNote": "12–15 repeticiones",
+          "sets": [
+            {
+              "weight": null,
+              "value": 12,
+              "done": true
+            },
+            {
+              "weight": null,
+              "value": 12,
+              "done": false
+            }
+          ],
+          "suggested": false
+        },
+        {
+          "id": "plank",
+          "name": "Plancha abdominal",
+          "muscles": "Abdomen y estabilidad del tronco",
+          "equipment": "Colchoneta",
+          "start": "Apoyá antebrazos y puntas de pies, con los codos debajo de los hombros.",
+          "movement": "Sostené el cuerpo alineado durante el tiempo que resulte cómodo.",
+          "tips": "Respirá normalmente y adaptá el apoyo si hace falta.",
+          "mistakes": "Evitar contener la respiración o hundir la zona lumbar.",
+          "measurement": "seconds",
+          "plannedTarget": 20,
+          "targetNote": "20–30 segundos",
+          "sets": [
+            {
+              "weight": null,
+              "value": 20,
+              "done": true
+            },
+            {
+              "weight": null,
+              "value": 20,
+              "done": false
+            }
+          ],
+          "suggested": false
+        }
+      ],
+      "effort": 4,
+      "notes": "Fixture sintética, sin datos personales."
+    }
+  ],
+  "activeSession": {
+    "id": "2cbf826a-eb05-4184-be16-f9979ba42db0",
+    "routineId": "day-2",
+    "name": "Día 2",
+    "subtitle": "Tren superior y control",
+    "rounds": 2,
+    "startedAt": "2026-12-02T10:00:00.000Z",
+    "date": "2026-12-02",
+    "finishedAt": null,
+    "cardio": {
+      "name": "Bicicleta fija",
+      "minutes": 30,
+      "note": "Variaciones moderadas según cómo te sientas y tu recuperación.",
+      "plannedMinutes": 30,
+      "done": false
+    },
+    "exercises": [
+      {
+        "id": "custom-legacy",
+        "name": "Personalizado anterior",
+        "muscles": "Pectorales, tríceps y hombros",
+        "equipment": "Máquina de press de pecho",
+        "start": "Sentate con la espalda apoyada y las empuñaduras a la altura del pecho.",
+        "movement": "Empujá hacia adelante y regresá lentamente.",
+        "tips": "Mantené los pies apoyados y usá una carga cómoda.",
+        "mistakes": "Evitar despegar la espalda o bloquear bruscamente los codos.",
+        "measurement": "reps",
+        "plannedTarget": 12,
+        "targetNote": "12–15 repeticiones",
+        "sets": [
+          {
+            "weight": 0,
+            "value": 12,
+            "done": false
+          },
+          {
+            "weight": null,
+            "value": 12,
+            "done": false
+          }
+        ],
+        "suggested": false
+      },
+      {
+        "id": "incline-press",
+        "name": "Press inclinado de pecho",
+        "muscles": "Pectorales y hombros",
+        "equipment": "Máquina inclinada o banco inclinado y mancuernas",
+        "start": "Apoyá la espalda en el respaldo inclinado y los pies en el suelo.",
+        "movement": "Empujá las empuñaduras o mancuernas y regresá con control.",
+        "tips": "Usá un recorrido cómodo y mantené la espalda apoyada.",
+        "mistakes": "Evitar arquear exageradamente la espalda o rebotar al bajar.",
+        "measurement": "reps",
+        "plannedTarget": 12,
+        "targetNote": "12–15 repeticiones",
+        "sets": [
+          {
+            "weight": null,
+            "value": 12,
+            "done": false
+          },
+          {
+            "weight": null,
+            "value": 12,
+            "done": false
+          }
+        ],
+        "suggested": false
+      },
+      {
+        "id": "shoulder-press",
+        "name": "Press de hombros",
+        "muscles": "Deltoides y tríceps",
+        "equipment": "Máquina o mancuernas",
+        "start": "Con la espalda estable, ubicá las empuñaduras a la altura de los hombros.",
+        "movement": "Empujá hacia arriba y regresá lentamente.",
+        "tips": "Mantené un rango cómodo y una respiración continua.",
+        "mistakes": "Evitar impulso de piernas o arquear la espalda.",
+        "measurement": "reps",
+        "plannedTarget": 12,
+        "targetNote": "12–15 repeticiones",
+        "sets": [
+          {
+            "weight": null,
+            "value": 12,
+            "done": false
+          },
+          {
+            "weight": null,
+            "value": 12,
+            "done": false
+          }
+        ],
+        "suggested": false
+      },
+      {
+        "id": "biceps",
+        "name": "Curl de bíceps",
+        "muscles": "Bíceps",
+        "equipment": "Mancuernas",
+        "start": "De pie, con el torso estable, los brazos a los costados y las palmas hacia adelante.",
+        "movement": "Flexioná los codos para levantar las mancuernas y bajá lentamente.",
+        "tips": "Mantené los codos cerca del cuerpo.",
+        "mistakes": "Evitar balancear el torso o levantar los hombros.",
+        "measurement": "reps",
+        "plannedTarget": 12,
+        "targetNote": "12–15 repeticiones",
+        "sets": [
+          {
+            "weight": null,
+            "value": 12,
+            "done": false
+          },
+          {
+            "weight": null,
+            "value": 12,
+            "done": false
+          }
+        ],
+        "suggested": false
+      },
+      {
+        "id": "bird-dog",
+        "name": "Bird dog",
+        "muscles": "Estabilidad abdominal y lumbar",
+        "equipment": "Colchoneta",
+        "start": "En cuatro apoyos, ubicá manos bajo hombros y rodillas bajo caderas.",
+        "movement": "Extendé un brazo y la pierna contraria, regresá y alterná de lado.",
+        "tips": "Movete lentamente, manteniendo la pelvis estable.",
+        "mistakes": "Evitar girar el tronco o elevar excesivamente la pierna.",
+        "measurement": "reps",
+        "plannedTarget": 8,
+        "targetNote": "Por lado · ajustable",
+        "sets": [
+          {
+            "weight": null,
+            "value": 8,
+            "done": false
+          },
+          {
+            "weight": null,
+            "value": 8,
+            "done": false
+          }
+        ],
+        "suggested": false
+      }
+    ],
+    "effort": null,
+    "notes": "Borrador anterior"
+  },
+  "lastValues": {
+    "chest-press": {
+      "measurement": "reps",
+      "sets": [
+        {
+          "weight": 17.25,
+          "value": 12
+        }
+      ],
+      "date": "2026-12-01"
+    },
+    "seated-row": {
+      "measurement": "reps",
+      "sets": [
+        {
+          "weight": null,
+          "value": 12
+        }
+      ],
+      "date": "2026-12-01"
+    },
+    "lateral-raise": {
+      "measurement": "reps",
+      "sets": [
+        {
+          "weight": null,
+          "value": 12
+        }
+      ],
+      "date": "2026-12-01"
+    },
+    "triceps": {
+      "measurement": "reps",
+      "sets": [
+        {
+          "weight": null,
+          "value": 12
+        }
+      ],
+      "date": "2026-12-01"
+    },
+    "plank": {
+      "measurement": "seconds",
+      "sets": [
+        {
+          "weight": null,
+          "value": 20
+        }
+      ],
+      "date": "2026-12-01"
+    }
+  }
+}
