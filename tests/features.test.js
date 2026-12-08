@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { initialState, clone, migrateState, validateState, startSession, finishSession, completeRound, substituteExercise, performedExercise, saveRoutine, restartSessionSnapshot, progress } from '../js/model.js';
+import { initialState, clone, migrateState, validateState, startSession, finishSession, completeRound, substituteExercise, performedExercise, saveRoutine, restartSessionSnapshot, progress, catalogChoices, setLabel, routinesUsing } from '../js/model.js';
 import { cardioSeconds, durationParts, durationFromParts, setCardioDuration, formatDuration } from '../js/cardio.js';
 import { imageSource, validImageData, validImageRef, MAX_IMAGE_CHARS } from '../js/media.js';
 import { ILLUSTRATIONS } from '../js/catalog.js';
@@ -182,4 +182,43 @@ test('all built-in illustration references resolve to local, small SVG files',as
     assert.ok(svg.length<12000);assert.ok(svg.includes('<title'));assert.ok(!/<script|<foreignObject|https?:/i.test(svg.replace('http://www.w3.org/2000/svg','')));
   }
   const s=initialState();for(const e of Object.values(s.exercises)) assert.match(imageSource(e),/^\.\/illustrations\/[-a-z]+\.svg$/);
+});
+
+test('a busy machine can be replaced by any catalog exercise for a single round, kept separately in history',()=>{
+  const s=clone(initialState());startSession(s,'day-1');
+  const e=s.activeSession.exercises[0];
+  const other=catalogChoices(s,0).find(x=>!s.activeSession.exercises.some(y=>y.id===x.id));
+  completeRound(s.activeSession,0);
+  substituteExercise(s,0,other.id,1);
+  const ex=s.activeSession.exercises[0];
+  assert.equal(ex.sets[0].performed,undefined);
+  assert.equal(ex.sets[1].performed.id,other.id);
+  assert.equal(ex.alternatives.at(-1).addedDuringSession,true);
+  validateState(s);
+  ex.sets[1].value=10;ex.sets[1].done=true;
+  const saved=finishSession(s);
+  assert.equal(performedExercise(saved.exercises[0],saved.exercises[0].sets[0]).id,e.id);
+  assert.equal(performedExercise(saved.exercises[0],saved.exercises[0].sets[1]).id,other.id);
+  assert.equal(s.lastValues[other.id].sets.length,1);
+  assert.ok(s.lastValues[e.id].sets.length>=1);
+});
+test('catalog substitutions are transactional and dropped on restart',()=>{
+  const s=clone(initialState());startSession(s,'day-1');
+  const before=clone(s);
+  assert.throws(()=>substituteExercise(s,0,'no-existe'));assert.deepEqual(s,before);
+  const e=s.activeSession.exercises[0];
+  const other=catalogChoices(s,0)[0];
+  assert.ok(other&&other.id!==e.id&&!(e.alternatives??[]).some(a=>a.id===other.id));
+  substituteExercise(s,0,other.id);
+  assert.ok(!catalogChoices(s,0).some(c=>c.id===other.id));
+  const fresh=restartSessionSnapshot(s.activeSession);
+  assert.ok(!fresh.exercises[0].alternatives.some(a=>a.addedDuringSession));
+});
+test('rounds are labelled as such and shared catalog exercises are reported per routine',()=>{
+  const s=clone(initialState());startSession(s,'day-1');
+  const e=s.activeSession.exercises[0];
+  assert.equal(setLabel(s.activeSession,e,1),e.sets.length===s.activeSession.rounds?'Vuelta 2':'Serie 2');
+  const id=s.routines[0].entries[0].exerciseId;
+  s.routines[1].entries[0].alternatives=[{exerciseId:id,sets:2,target:10,targetNote:'',weight:null}];
+  if(s.routines[1].entries[0].exerciseId!==id) assert.deepEqual(routinesUsing(s,id,s.routines[0].id).map(r=>r.id),[s.routines[1].id]);
 });

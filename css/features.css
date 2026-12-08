@@ -73,3 +73,6 @@
   .alternative-choice .exercise-thumbnail { width: 70px; }
   .cardio-details { gap: 10px; }
 }
+.catalog-choice { background: var(--paper); border-style: dashed; margin-top: 16px; }
+.catalog-choice > p { margin: 8px 0 12px; }
+.shared-note { margin-top: 0; }

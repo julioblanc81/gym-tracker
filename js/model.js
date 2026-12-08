@@ -48,8 +48,14 @@ export function substituteExercise(state, exerciseIndex, alternativeId, setIndex
   const exercise = state.activeSession?.exercises[exerciseIndex];
   if (!exercise) throw new Error('No se encontró el ejercicio de esta sesión.');
   const primary = alternativeId === exercise.id;
-  const variant = primary ? exercise : (exercise.alternatives ?? []).find(e => e.id === alternativeId);
-  if (!variant) throw new Error('La alternativa no estaba disponible al iniciar esta sesión.');
+  let variant = primary ? exercise : (exercise.alternatives ?? []).find(e => e.id === alternativeId);
+  // Any catalog exercise can stand in when none of the planned alternatives is available (busy machine).
+  const adHoc = !variant && Object.hasOwn(state.exercises, alternativeId);
+  if (adHoc) {
+    if ((exercise.alternatives ?? []).length >= 20) throw new Error('Este ejercicio ya tiene 20 alternativas en la sesión.');
+    variant = catalogVariant(state, exercise, alternativeId);
+  }
+  if (!variant) throw new Error('El ejercicio elegido no está en el catálogo.');
   const makeSet = i => suggestedSet(state, variant, i, !primary);
   if (setIndex !== null) {
     const set = exercise.sets[setIndex];
@@ -63,14 +69,39 @@ export function substituteExercise(state, exerciseIndex, alternativeId, setIndex
     if (exercise.sets.every(s => s.done)) throw new Error('Todas las series están completas. Elegí una serie para corregirla.');
     exercise.sets = exercise.sets.map((set, i) => set.done ? set : makeSet(i));
   }
+  if (adHoc) (exercise.alternatives ??= []).push(variant);
   return exercise;
+}
+function catalogVariant(state, exercise, exerciseId) {
+  const definition = state.exercises[exerciseId];
+  const sameUnit = definition.measurement === exercise.measurement;
+  const variant = snapshotVariant(state, { exerciseId, sets: exercise.sets.length,
+    target: sameUnit ? exercise.plannedTarget : definition.measurement === 'seconds' ? 30 : 12,
+    targetNote: 'Elegido durante la sesión · ajustable', weight: null });
+  variant.addedDuringSession = true;
+  return variant;
+}
+/** Exercises of the catalog that can replace a session exercise but were not planned as its alternatives. */
+export function catalogChoices(state, exerciseIndex) {
+  const exercise = state.activeSession?.exercises[exerciseIndex];
+  if (!exercise) return [];
+  const taken = new Set([exercise.id, ...(exercise.alternatives ?? []).map(a => a.id)]);
+  return Object.values(state.exercises).filter(e => !taken.has(e.id)).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+}
+/** In a circuit each set of an exercise is one round, so label it as such. */
+export function setLabel(session, exercise, index) {
+  return exercise.sets.length === session.rounds ? `Vuelta ${index + 1}` : `Serie ${index + 1}`;
+}
+/** Routines (other than the one being edited) that use an exercise as main exercise or alternative. */
+export function routinesUsing(state, exerciseId, exceptRoutineId = null) {
+  return state.routines.filter(r => r.id !== exceptRoutineId && r.entries.some(e => e.exerciseId === exerciseId || (e.alternatives ?? []).some(a => a.exerciseId === exerciseId)));
 }
 export function restartSessionSnapshot(session, now = new Date()) {
   const fresh = clone(session);
   Object.assign(fresh, { id: uid(), startedAt: now.toISOString(), finishedAt: null, date: localDate(now), notes: '', effort: null });
   const seconds = Math.round(fresh.cardio.plannedMinutes * 60);
   Object.assign(fresh.cardio, { minutes: seconds / 60, durationSeconds: seconds, calories: null, distanceKm: null, done: false });
-  fresh.exercises.forEach(e => { e.sets = Array.from({ length: e.plannedSets ?? e.sets.length }, () => ({ done: false, weight: null, value: e.plannedTarget })); });
+  fresh.exercises.forEach(e => { if (e.alternatives) e.alternatives = e.alternatives.filter(a => !a.addedDuringSession); e.sets = Array.from({ length: e.plannedSets ?? e.sets.length }, () => ({ done: false, weight: null, value: e.plannedTarget })); });
   return fresh;
 }
 export function progress(session) {
@@ -148,6 +179,7 @@ function variant(e, images) {
   assert(num(e.plannedTarget) && e.plannedTarget > 0 && text(e.targetNote, 200) && typeof e.suggested === 'boolean');
   if (e.plannedSets !== undefined) assert(count(e.plannedSets));
   if (e.plannedWeight !== undefined) assert(e.plannedWeight === null || num(e.plannedWeight));
+  if (e.addedDuringSession !== undefined) assert(e.addedDuringSession === true);
 }
 function session(s, finished, images) {
   assert(plain(s) && id(s.id) && id(s.routineId) && text(s.name, 120) && s.name.trim() && text(s.subtitle, 200));
