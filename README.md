@@ -2,6 +2,8 @@
 
 Aplicación personal de entrenamiento, en español, pensada para usar desde un iPhone. HTML, CSS y JavaScript sin frameworks, sin dependencias de ejecución, sin backend ni cuentas de usuario.
 
+Versión de esta rama: **1.2.0**. La publicación en Pages se actualiza al integrar los cambios en `main`.
+
 **Aplicación:** https://julioblanc81.github.io/gym-tracker/
 
 ## Qué incluye
@@ -14,6 +16,39 @@ Aplicación personal de entrenamiento, en español, pensada para usar desde un i
 - Editor de rutinas, orden, vueltas, series individuales, objetivos y fichas de ejercicios personalizados.
 - Exportación e importación completa en JSON con validación y confirmación antes de reemplazar.
 - PWA instalable, iconos y caché del contenido necesario para trabajar sin conexión después de la primera carga.
+- Ilustraciones propias de inicio/final, miniaturas ampliables e imágenes personalizadas desde el editor. Todos los recursos necesarios están disponibles sin conexión.
+- Bicicleta con horas/minutos/segundos y lecturas manuales opcionales de calorías y distancia. Sin estimaciones automáticas ni valores inventados.
+- Alternativas configurables, seleccionables para todo el ejercicio o una serie, con cargas independientes y fichas guardadas en el historial.
+
+## Novedades de 1.2.0
+
+### Imágenes
+
+Tocar la miniatura amplía la imagen sin perder el formulario que está abierto. En **Rutinas → Editar rutina**, expandir un ejercicio o alternativa para elegir una ilustración o subir una imagen PNG, JPG o WebP propia o con permiso. La carga se procesa localmente: no se sube a un servidor. Se reduce a un máximo de 720 píxeles de lado y aproximadamente 135 KB; no se admiten archivos originales mayores de 8 MB ni SVG subidos por el usuario. Guardar la rutina para conservar los cambios.
+
+Las 20 ilustraciones SVG incluidas son originales, esquemáticas y tienen licencia [CC0](illustrations/LICENSE.txt). Incluyen los diez ejercicios principales, nueve alternativas y una imagen personalizable. Los movimientos de un lado se alternan según la ficha. `node scripts/illustrations.mjs` regenera los archivos; no requiere dependencias. Las imágenes propias se guardan una sola vez en `images`, con IDs inmutables compartidos por rutinas y snapshots históricos. Cambiar la imagen crea una referencia nueva: nunca sobrescribe la imagen de sesiones anteriores.
+
+### Bicicleta
+
+La sesión permite ingresar horas, minutos y segundos enteros. La duración es obligatoria para **marcar la actividad como completada**; todavía se puede guardar una sesión parcial sin bicicleta completada. Calorías (`kcal`) y distancia (`km`, con coma o punto decimal) son lecturas opcionales de la bicicleta, sin cálculos ni objetivos automáticos. Un campo vacío se conserva como no registrado; cero se muestra como cero.
+
+El historial muestra la duración `HH:MM:SS`, las lecturas y el estado de la actividad. Las sesiones antiguas mantienen sus minutos originales, incluso fraccionarios, y se muestran con el formato nuevo; los campos que no existían aparecen como «Sin registrar».
+
+### Alternativas por ejercicio o serie
+
+En **Rutinas → Editar rutina**, expandir un ejercicio y usar **Asociar seleccionado**, **Crear alternativa** o **Agregar sugeridas**. Cada alternativa permite cambiar nombre, ficha, imagen, orden, series, repeticiones/segundos y carga prevista. Quitar una alternativa elimina la asociación en esa rutina; su ficha sigue disponible en la biblioteca para otras rutinas y el historial conserva sus copias.
+
+Durante una sesión, **Ver alternativas** permite elegir todo el ejercicio o una serie; **Cambiar** abre directamente la serie correspondiente. Se muestran equipamiento, músculos y ejecución. La sustitución modifica únicamente la sesión en curso y recupera solo los últimos valores de la variante elegida. Si no hay registros de esa variante, usa su carga prevista o deja el peso vacío; nunca copia la carga de una máquina a mancuernas.
+
+Si ninguna serie está completada, cambiar todo el ejercicio aplica el número de series de la variante. Si ya hay series completas, la opción se llama **Todas las series pendientes** y conserva todas las series realizadas y el número de posiciones del circuito. Corregir una serie ya completada requiere confirmación y la deja sin completar, con los valores de la nueva variante. Se puede volver al ejercicio original.
+
+El historial identifica el ejercicio planificado y el realizado en cada serie, con carga, unidad y ficha capturada. Modificar o quitar alternativas después no cambia sesiones guardadas ni una sesión ya iniciada. Reiniciar restaura el plan original capturado, sin sustituciones ni lecturas de bicicleta de la sesión descartada.
+
+### Migración de datos
+
+El esquema pasa de 1 a 2 y mantiene la clave local `gym-tracker:data`. Al abrir o importar un respaldo v1 se valida antes de migrar. Rutinas personalizadas, sesiones históricas, sesión pendiente, últimos valores y preferencias se conservan exactamente; se agregan imágenes a la biblioteca actual y fichas de alternativas sin sobrescribir IDs existentes. Las rutinas existentes no reciben asociaciones nuevas automáticamente: agregarlas desde el editor. Una instalación nueva sí trae alternativas iniciales editables.
+
+Los respaldos v2 incluyen las imágenes propias y todos los campos nuevos. Las versiones antiguas de la app no pueden importar el esquema 2. Exportar una copia antes de actualizar; volver a una app anterior requiere usar un respaldo del esquema que esa app entienda, sin borrar los datos actuales.
 
 ## Instalar en iPhone
 
@@ -27,7 +62,7 @@ Safari, Chrome y la app agregada a inicio usan almacenes separados. Conviene ins
 
 ## Datos y respaldos
 
-Los datos se guardan en `localStorage`, bajo `gym-tracker:data`, con `schemaVersion: 1`. Los registros no se envían a GitHub ni a OpenAI. El proveedor de hosting sí recibe las solicitudes normales de los archivos de la web y puede registrar datos técnicos de acceso.
+Los datos se guardan en `localStorage`, bajo `gym-tracker:data`, con `schemaVersion: 2`. Los registros no se envían a GitHub ni a OpenAI. El proveedor de hosting sí recibe las solicitudes normales de los archivos de la web y puede registrar datos técnicos de acceso.
 
 El navegador puede borrar su almacenamiento por limpieza del usuario, falta de espacio o políticas del sistema. **El almacenamiento local no es un respaldo permanente.** Exportar periódicamente desde **Respaldos y ayuda → Exportar respaldo JSON** y guardar el archivo en Archivos, iCloud Drive o Google Drive. Verificar que el archivo se haya guardado: solicitar la descarga no confirma que haya terminado.
 
@@ -48,10 +83,14 @@ js/defaults.js             Rutinas y fichas iniciales; versiones
 js/model.js                Reglas de negocio, snapshots y validación
 js/storage.js              Persistencia y detección de conflictos
 js/backup.js               Formato de intercambio
+js/cardio.js               Duraciones y compatibilidad con minutos anteriores
+js/catalog.js              Alternativas e identificadores de ilustraciones
+js/media.js                Referencias y procesamiento local de imágenes
 js/app.js                  Vistas, eventos, edición y PWA
 manifest.webmanifest       Configuración de instalación
 sw.js                      Caché versionada del app shell
 icons/                     SVG y PNG locales
+illustrations/             Esquemas propios de ejercicios y licencia CC0
 scripts/                   Servidor local, empaquetado e iconos
 tests/                     Pruebas de datos y funcionamiento de la PWA
 docs/hosting.md            Comparación y decisión de alojamiento
@@ -60,7 +99,7 @@ docs/propuesta-mejoras.md  Revisión de la v1 y próximos pasos
 .github/workflows/test.yml Pruebas automáticas en cada push y PR
 ```
 
-Las entidades del modelo son `settings`, `exercises`, `routines`, `sessions`, `activeSession` y `lastValues`. Las rutinas referencian ejercicios por ID; las sesiones copian la ficha y los objetivos completos al iniciarse. Las sesiones finalizadas no se reconstruyen desde rutinas actuales. Se eligió localStorage por su simplicidad para este volumen; una migración futura a IndexedDB o a sincronización remota deberá transformar el esquema en `migrateState`, mantener IDs y respetar los snapshots. No hay servidor ni autenticación propios en v1.
+Las entidades del modelo son `settings`, `exercises`, `routines`, `sessions`, `activeSession`, `lastValues` e `images`. Las rutinas referencian ejercicios por ID; las sesiones copian la ficha y los objetivos completos del ejercicio y sus alternativas al iniciarse. Cada serie sustituida conserva un snapshot en `performed`. Las sesiones finalizadas no se reconstruyen desde rutinas actuales. Las imágenes propias son assets inmutables; no eliminarlas mientras un snapshot las pueda usar. No reemplazar ni quitar IDs de ilustraciones publicadas: agregar otro ID si cambia una ilustración. Una futura migración a IndexedDB o sincronización remota deberá transformar el esquema en `migrateState`, mantener IDs y respetar los snapshots. No hay servidor ni autenticación propios.
 
 ## Desarrollo y pruebas
 
@@ -70,7 +109,7 @@ Requiere Node.js 22 o posterior. No hace falta instalar paquetes.
 node scripts/serve.mjs
 # Abrir http://localhost:4173
 
-node --test tests/model.test.js tests/pwa.test.js
+node --test tests/model.test.js tests/features.test.js tests/pwa.test.js
 node scripts/build.mjs
 ```
 
@@ -101,12 +140,12 @@ La web y su código son públicos; los entrenamientos guardados permanecen en el
 4. Hacer commit y push a main, sin cambiar dominio/ruta ni `STORAGE_KEY`.
 5. Abrir la app con Internet; cuando avise que hay una versión nueva, guardar o cancelar cambios del editor y tocar **Actualizar**. Las series de una sesión en curso ya están guardadas automáticamente. El Service Worker reemplaza solo su caché; nunca borra localStorage.
 
-Para volver a una versión anterior, restaurar sus archivos mediante un nuevo commit y usar un identificador de caché nuevo. No desplegar una versión que no pueda leer el esquema existente. La versión inicial acepta solo esquema 1; las migraciones futuras deben implementarse y probarse antes de cambiarlo.
+Para volver a una versión anterior, restaurar sus archivos mediante un nuevo commit y usar un identificador de caché nuevo. No desplegar una versión que no pueda leer el esquema existente. La versión 1.2.0 importa esquemas 1 y 2, y guarda esquema 2. Las migraciones futuras deben implementarse y probarse antes de cambiarlo.
 
 ## Límites de la primera versión
 
-- Sin sincronización entre dispositivos, login, imágenes/videos de ejercicios ni integración con Apple Health.
+- Sin sincronización entre dispositivos, login, videos de ejercicios ni integración con Apple Health.
 - El peso admite decimales (coma o punto) y es opcional; el mismo campo se usa para carga adicional en ejercicios por tiempo. Bird dog indica «por lado», configurable en la rutina.
 - Esfuerzo opcional de 1 a 10. Las rutinas iniciales son parámetros editables proporcionados en la especificación, no prescripciones ni aumentos automáticos.
-- Límites de validación: 100 rutinas, 100 ejercicios por rutina, 20 series por ejercicio, 1000 definiciones, 20.000 sesiones y 10 MB por archivo importado. El límite real de localStorage puede ser menor; un fallo se informa sin vaciar datos.
+- Límites de validación: 100 rutinas, 100 ejercicios por rutina, 20 alternativas por ejercicio, 20 series por variante, 1000 definiciones e imágenes, 20.000 sesiones y 10 MB por archivo importado. El límite real de localStorage puede ser menor; un fallo se informa sin vaciar datos. Las imágenes propias consumen parte de ese espacio; conviene usar las ilustraciones incluidas cuando sirvan.
 - El editor de rutinas guarda al tocar **Guardar rutina**; el autoguardado corresponde a la sesión de entrenamiento. Cerrar sin guardar descarta el borrador del editor.
